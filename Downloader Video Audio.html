@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HaiPro-Ject — All-in-One Media Downloader & Digital Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #131a2a;
+      --bg-input: #0d1320;
+      --border: #232f46;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image: radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.12), transparent 35%),
+                        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.08), transparent 35%);
+    }
+
+    /* NAVBAR MODULAR (Untuk Update Bertahap) */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      padding: 0.3rem 0.55rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+    }
+
+    .nav-item {
+      padding: 0.45rem 0.9rem;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .nav-item.active {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+
+    .nav-item.coming-soon {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* MAIN CONTENT */
+    main {
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 4vw, 2.6rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      max-width: 600px;
+      margin: 0 auto 1.25rem;
+    }
+
+    /* PLATFORM PILLS */
+    .platforms {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .platform-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 99px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: 0.25s;
+    }
+
+    .platform-pill.detected {
+      border-color: var(--accent);
+      color: #fff;
+      background: rgba(16, 185, 129, 0.15);
+      transform: translateY(-2px);
+    }
+
+    /* INPUT BOX */
+    .downloader-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .url-wrapper {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .url-input {
+      width: 100%;
+      padding: 0.95rem 5.5rem 0.95rem 1.1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .url-input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-paste {
+      position: absolute;
+      right: 8px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-paste:hover {
+      background: #334155;
+      color: #fff;
+    }
+
+    .btn-process {
+      padding: 0.95rem 1.6rem;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-process:hover {
+      background: var(--primary-hover);
+    }
+
+    /* PREVIEW & OPTIONS AREA */
+    .result-section {
+      display: none;
+      margin-top: 1.75rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--border);
+      animation: fadeIn 0.35s ease;
+    }
+
+    .result-section.show {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .result-section.show {
+        grid-template-columns: 1fr;
+      }
+      .btn-process {
+        width: 100%;
+      }
+    }
+
+    .preview-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .preview-header {
+      padding: 0.65rem 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .media-container {
+      width: 100%;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 210px;
+    }
+
+    video {
+      width: 100%;
+      max-height: 280px;
+      display: block;
+    }
+
+    .audio-preview-box {
+      padding: 1.75rem 1.25rem;
+      width: 100%;
+      text-align: center;
+      background: linear-gradient(145deg, #131c31, #0b101d);
+    }
+
+    .audio-preview-box p {
+      font-size: 0.88rem;
+      color: #94a3b8;
+      margin-bottom: 1rem;
+    }
+
+    audio {
+      width: 100%;
+      height: 42px;
+    }
+
+    /* CONTROLS & QUALITY SELECTOR */
+    .controls-card {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .media-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .format-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      background: var(--bg-input);
+      padding: 0.35rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 0.6rem;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .quality-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+      display: block;
+    }
+
+    .quality-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem;
+    }
+
+    .quality-option {
+      padding: 0.65rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: 0.2s;
+    }
+
+    .quality-option span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .quality-option.selected {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .btn-download {
+      margin-top: 0.4rem;
+      width: 100%;
+      padding: 0.95rem;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: 0.2s;
+    }
+
+    .btn-download:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    /* ROADMAP / MODUL PENGEMBANGAN */
+    .roadmap {
+      margin-top: 3rem;
+    }
+
+    .roadmap-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--text-muted);
+    }
+
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .roadmap-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem;
+    }
+
+    .status-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+    }
+
+    .tag-live {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+    }
+
+    .tag-next {
+      background: rgba(148, 163, 184, 0.15);
+      color: #94a3b8;
+    }
+
+    .roadmap-card h3 {
+      font-size: 0.95rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .roadmap-card p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--primary);
+      padding: 0.8rem 1.2rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      display: none;
+      z-index: 100;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER & NAVIGASI BERTAHAP -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand">
+        <span class="brand-badge">HP</span>
+        HaiPro-Ject
+      </a>
+      <nav class="nav-menu">
+        <button class="nav-item active">Video & Audio Downloader</button>
+        <button class="nav-item coming-soon" title="Tahap Pengembangan 2">Image Tools (Segera)</button>
+        <button class="nav-item coming-soon" title="Tahap Pengembangan 3">Converter (Segera)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Unduh Video & Musik dari <span>Semua Platform</span></h1>
+      <p>Tempelkan tautan dari Instagram, TikTok, YouTube, atau Facebook. Cek preview media terlebih dahulu sebelum mengunduh.</p>
+
+      <div class="platforms">
+        <div class="platform-pill" id="pill-youtube">YouTube</div>
+        <div class="platform-pill" id="pill-tiktok">TikTok</div>
+        <div class="platform-pill" id="pill-instagram">Instagram</div>
+        <div class="platform-pill" id="pill-facebook">Facebook</div>
+      </div>
+    </section>
+
+    <!-- KOTAK DOWNLOADER UTAMA -->
+    <section class="downloader-box">
+      <div class="input-group">
+        <div class="url-wrapper">
+          <input type="url" id="mediaUrl" class="url-input" placeholder="Tempelkan link video/musik di sini..." autocomplete="off" />
+          <button type="button" class="btn-paste" id="btnPaste">Tempel</button>
+        </div>
+        <button type="button" class="btn-process" id="btnProcess">Cek Konten</button>
+      </div>
+
+      <!-- HASIL PREVIEW & PILIHAN KUALITAS -->
+      <div class="result-section" id="resultSection">
+        
+        <!-- KOLOM PREVIEW -->
+        <div class="preview-card">
+          <div class="preview-header">
+            <span>Preview Media</span>
+            <span id="detectedPlatformLabel">Platform: -</span>
+          </div>
+          <div class="media-container" id="mediaContainer">
+            <!-- Video atau Audio player akan muncul di sini -->
+          </div>
+        </div>
+
+        <!-- KOLOM PENGATURAN KUALITAS & DOWNLOAD -->
+        <div class="controls-card">
+          <div class="media-title" id="mediaTitle">Judul Konten Media</div>
+
+          <!-- Pilih Jenis File: Video atau Audio -->
+          <div class="format-tabs">
+            <button type="button" class="tab-btn active" id="tabVideo">Video (MP4)</button>
+            <button type="button" class="tab-btn" id="tabAudio">Audio / Musik (MP3)</button>
+          </div>
+
+          <!-- Pilihan Resolusi / Bitrate -->
+          <div>
+            <label class="quality-label" id="qualityLabel">Pilih Resolusi Video:</label>
+            <div class="quality-grid" id="qualityGrid"></div>
+          </div>
+
+          <!-- Tombol Download -->
+          <button type="button" class="btn-download" id="btnDownload">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+            </svg>
+            <span id="downloadBtnText">Download Video (1080p)</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- MODUL ROADMAP HAIPRO-JECT (Bisa di-update bertahap) -->
+    <section class="roadmap">
+      <div class="roadmap-title">Modul Pengembangan HaiPro-Ject</div>
+      <div class="roadmap-grid">
+        <div class="roadmap-card">
+          <span class="status-tag tag-live">Tahap 1 • Aktif</span>
+          <h3>Social Media Downloader</h3>
+          <p>Download video HD dan ekstrak audio MP3 dari YouTube, TikTok, Instagram, dan Facebook dengan fitur live preview.</p>
+        </div>
+        <div class="roadmap-card">
+          <span class="status-tag tag-next">Tahap 2 • Rencana</span>
+          <h3>Image & Thumbnail Grabber</h3>
+          <p>Ambil thumbnail resolusi tinggi dan kompresi gambar secara instan langsung dari browser.</p>
+        </div>
+        <div class="roadmap-card">
+          <span class="status-tag tag-next">Tahap 3 • Rencana</span>
+          <h3>Web Utilities Hub</h3>
+          <p>Kumpulan alat bantu produktivitas ringan yang akan ditambahkan secara berkala.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 <strong>HaiPro-Ject</strong>. Dikembangkan secara bertahap.
+  </footer>
+
+  <div class="toast" id="toast">Pesan notifikasi</div>
+
+  <script>
+    /**
+     * KONFIGURASI API DOWNLOADER
+     * Ubah USE_DEMO_MODE menjadi false jika sudah memasukkan API Endpoint asli (misal dari RapidAPI).
+     */
+    const API_CONFIG = {
+      USE_DEMO_MODE: true,
+      API_ENDPOINT: "https://contoh-api-downloader.p.rapidapi.com/download",
+      API_KEY: "MASUKKAN_API_KEY_ANDA_DI_SINI"
+    };
+
+    const VIDEO_QUALITIES = [
+      { label: "1080p Full HD", size: "~24 MB", value: "1080p" },
+      { label: "720p HD", size: "~14 MB", value: "720p" },
+      { label: "480p SD", size: "~8 MB", value: "480p" },
+      { label: "360p Hemat", size: "~4 MB", value: "360p" }
+    ];
+
+    const AUDIO_QUALITIES = [
+      { label: "320 kbps (Studio)", size: "~7.2 MB", value: "320kbps" },
+      { label: "256 kbps (Tinggi)", size: "~5.8 MB", value: "256kbps" },
+      { label: "192 kbps (Standar)", size: "~4.1 MB", value: "192kbps" },
+      { label: "128 kbps (Ringan)", size: "~2.8 MB", value: "128kbps" }
+    ];
+
+    let currentMode = "video"; // 'video' atau 'audio'
+    let selectedQuality = VIDEO_QUALITIES[0].value;
+    let currentMediaData = null;
+
+    const urlInput = document.getElementById("mediaUrl");
+    const btnPaste = document.getElementById("btnPaste");
+    const btnProcess = document.getElementById("btnProcess");
+    const resultSection = document.getElementById("resultSection");
+    const mediaContainer = document.getElementById("mediaContainer");
+    const mediaTitle = document.getElementById("mediaTitle");
+    const detectedPlatformLabel = document.getElementById("detectedPlatformLabel");
+    const tabVideo = document.getElementById("tabVideo");
+    const tabAudio = document.getElementById("tabAudio");
+    const qualityLabel = document.getElementById("qualityLabel");
+    const qualityGrid = document.getElementById("qualityGrid");
+    const btnDownload = document.getElementById("btnDownload");
+    const downloadBtnText = document.getElementById("downloadBtnText");
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 3000);
+    }
+
+    // Deteksi Otomatis Platform dari Link
+    function detectPlatform(url) {
+      const lower = url.toLowerCase();
+      document.querySelectorAll(".platform-pill").forEach(p => p.classList.remove("detected"));
+
+      if (lower.includes("youtube.com") || lower.includes("youtu.be")) {
+        document.getElementById("pill-youtube").classList.add("detected");
+        return "YouTube";
+      }
+      if (lower.includes("tiktok.com")) {
+        document.getElementById("pill-tiktok").classList.add("detected");
+        return "TikTok";
+      }
+      if (lower.includes("instagram.com")) {
+        document.getElementById("pill-instagram").classList.add("detected");
+        return "Instagram";
+      }
+      if (lower.includes("facebook.com") || lower.includes("fb.watch")) {
+        document.getElementById("pill-facebook").classList.add("detected");
+        return "Facebook";
+      }
+      return "Umum / Tidak Dikenal";
+    }
+
+    urlInput.addEventListener("input", () => detectPlatform(urlInput.value));
+
+    // Tombol Tempel (Paste)
+    btnPaste.addEventListener("click", async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        urlInput.value = text;
+        detectPlatform(text);
+        showToast("Link berhasil ditempel!");
+      } catch (err) {
+        urlInput.focus();
+        showToast("Tekan Ctrl+V atau tahan lalu Tempel pada kolom.");
+      }
+    });
+
+    // Render Pilihan Resolusi / Kualitas Audio
+    function renderQualities() {
+      const list = currentMode === "video" ? VIDEO_QUALITIES : AUDIO_QUALITIES;
+      qualityLabel.textContent = currentMode === "video" ? "Pilih Resolusi Video:" : "Pilih Kualitas Audio:";
+      qualityGrid.innerHTML = "";
+
+      list.forEach((item, index) => {
+        if (index === 0 && !list.some(q => q.value === selectedQuality)) {
+          selectedQuality = item.value;
+        }
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `quality-option ${item.value === selectedQuality ? "selected" : ""}`;
+        btn.innerHTML = `<strong>${item.label}</strong><span>${item.size}</span>`;
+        btn.onclick = () => {
+          selectedQuality = item.value;
+          renderQualities();
+          updateDownloadButtonText();
+        };
+        qualityGrid.appendChild(btn);
+      });
+      updateDownloadButtonText();
+    }
+
+    function updateDownloadButtonText() {
+      const typeText = currentMode === "video" ? "Video" : "Audio";
+      downloadBtnText.textContent = `Download ${typeText} (${selectedQuality})`;
+    }
+
+    // Render Preview Player (Video / Audio)
+    function renderPreviewPlayer() {
+      if (!currentMediaData) return;
+
+      if (currentMode === "video") {
+        mediaContainer.innerHTML = `
+          <video controls preload="metadata" poster="${currentMediaData.thumbnail}">
+            <source src="${currentMediaData.videoPreviewUrl}" type="video/mp4">
+            Browser Anda tidak mendukung pemutar video.
+          </video>
+        `;
+      } else {
+        mediaContainer.innerHTML = `
+          <div class="audio-preview-box">
+            <p>Preview Audio (${selectedQuality}) — Putar untuk mengecek suara</p>
+            <audio controls preload="metadata">
+              <source src="${currentMediaData.audioPreviewUrl}" type="audio/mpeg">
+              Browser Anda tidak mendukung pemutar audio.
+            </audio>
+          </div>
+        `;
+      }
+    }
+
+    // Switch Tab Video vs Audio
+    tabVideo.addEventListener("click", () => {
+      currentMode = "video";
+      selectedQuality = VIDEO_QUALITIES[0].value;
+      tabVideo.classList.add("active");
+      tabAudio.classList.remove("active");
+      renderQualities();
+      renderPreviewPlayer();
+    });
+
+    tabAudio.addEventListener("click", () => {
+      currentMode = "audio";
+      selectedQuality = AUDIO_QUALITIES[0].value;
+      tabAudio.classList.add("active");
+      tabVideo.classList.remove("active");
+      renderQualities();
+      renderPreviewPlayer();
+    });
+
+    // Proses URL saat tombol ditekan
+    btnProcess.addEventListener("click", async () => {
+      const url = urlInput.value.trim();
+      if (!url) {
+        showToast("Silakan tempelkan link video terlebih dahulu!");
+        return;
+      }
+
+      const platform = detectPlatform(url);
+      btnProcess.textContent = "Memproses...";
+      btnProcess.disabled = true;
+
+      try {
+        if (API_CONFIG.USE_DEMO_MODE) {
+          // Simulasi mengambil metadata & stream preview
+          await new Promise(r => setTimeout(r, 700));
+          currentMediaData = {
+            title: `[${platform}] Sample Preview Media - HaiPro-Ject`,
+            platform: platform,
+            thumbnail: "",
+            videoPreviewUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+            audioPreviewUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+          };
+        } else {
+          // Contoh pemanggilan API asli ketika sudah dihubungkan
+          const response = await fetch(`${API_CONFIG.API_ENDPOINT}?url=${encodeURIComponent(url)}`, {
+            headers: { "X-RapidAPI-Key": API_CONFIG.API_KEY }
+          });
+          const data = await response.json();
+          currentMediaData = {
+            title: data.title || "Media Siap Unduh",
+            platform: platform,
+            thumbnail: data.thumbnail || "",
+            videoPreviewUrl: data.videoUrl,
+            audioPreviewUrl: data.audioUrl
+          };
+        }
+
+        mediaTitle.textContent = currentMediaData.title;
+        detectedPlatformLabel.textContent = `Platform: ${currentMediaData.platform}`;
+        resultSection.classList.add("show");
+        renderQualities();
+        renderPreviewPlayer();
+        showToast("Konten siap diputar & diunduh!");
+      } catch (error) {
+        showToast("Gagal memproses link. Periksa koneksi atau API.");
+      } finally {
+        btnProcess.textContent = "Cek Konten";
+        btnProcess.disabled = false;
+      }
+    });
+
+    // Aksi Tombol Download
+    btnDownload.addEventListener("click", () => {
+      if (!currentMediaData) return;
+      const targetUrl = currentMode === "video" 
+        ? currentMediaData.videoPreviewUrl 
+        : currentMediaData.audioPreviewUrl;
+
+      showToast(`Memulai unduhan ${currentMode.toUpperCase()} (${selectedQuality})...`);
+      
+      const a = document.createElement("a");
+      a.href = targetUrl;
+      a.target = "_blank";
+      a.download = `HaiPro-Ject_${selectedQuality}.${currentMode === "video" ? "mp4" : "mp3"}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+  </script>
+</body>
+</html>
